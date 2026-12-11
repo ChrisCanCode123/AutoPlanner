@@ -42,22 +42,47 @@
         .view-toggles { display: flex; gap: 8px; margin-bottom: 16px; }
         .toggle-btn { flex: 1; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--line-color); background: var(--card-bg); color: var(--text-muted); font-size: 14px; font-weight: 700; cursor: pointer; text-align: center; }
         .toggle-btn.active-toggle { background: var(--text-main); color: var(--bg); border-color: var(--text-main); }
-        .day-header { margin-top: 10px; margin-bottom: 14px; font-size: 16px; color: var(--text-main); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
-        .timetable { position: relative; padding-left: 16px; margin-bottom: 30px; }
-        .timetable::before { content: ''; position: absolute; top: 0; bottom: 0; left: 20px; width: 2px; background-color: var(--line-color); }
-        .class-slot { display: flex; align-items: flex-start; margin-bottom: 18px; position: relative; cursor: pointer; transition: opacity 0.2s; }
+        .tt-controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+        .tt-top { display: flex; gap: 8px; align-items: center; }
+        .tt-seg { flex: 1; display: flex; gap: 2px; padding: 3px; background: var(--card-bg); border: 1px solid var(--line-color); border-radius: var(--radius-sm); }
+        .tt-seg button { flex: 1; border: none; background: none; color: var(--text-muted); font-weight: 700; font-size: 13px; padding: 9px 4px; border-radius: 8px; cursor: pointer; }
+        .tt-seg button.on { background: var(--text-main); color: var(--bg); }
+        .tt-sync { flex: 0 0 auto; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background: var(--card-bg); color: var(--text-muted); border: 1px solid var(--line-color); border-radius: var(--radius-sm); cursor: pointer; }
+        .tt-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .tt-day { border: 1px solid var(--line-color); background: var(--card-bg); border-radius: var(--radius-sm); padding: 7px 0; cursor: pointer; text-align: center; line-height: 1.2; color: var(--text-muted); }
+        .tt-day b { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+        .tt-day span { font-size: 17px; font-weight: 800; color: var(--text-main); }
+        .tt-day.today:not(.on) { border-color: var(--primary); }
+        .tt-day.on { background: var(--primary); border-color: var(--primary); }
+        .tt-day.on b, .tt-day.on span { color: #fff; }
+        .day-header { position: sticky; top: -16px; z-index: 5; background: var(--bg); margin: 6px 0 8px; padding: 8px 0; font-size: 14px; color: var(--text-main); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+        .day-header .tag { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 12px; letter-spacing: 0.3px; background: rgba(128,128,128,0.15); color: var(--text-muted); }
+        .day-header .tag.today { background: var(--primary); color: #fff; }
+        .timetable { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
+        .class-slot { display: flex; align-items: stretch; gap: 10px; cursor: pointer; transition: opacity 0.2s; }
         .class-slot:active { opacity: 0.7; }
-        .class-slot::before { content: ''; position: absolute; left: 0; top: 6px; width: 10px; height: 10px; border-radius: 50%; background-color: var(--line-color); z-index: 1; border: 2px solid var(--bg); }
-        .class-slot:not(.free-period)::before { background-color: var(--primary); }
-        .time-col { width: 70px; flex-shrink: 0; padding-right: 14px; text-align: right; padding-top: 1px; }
-        .time-start { font-weight: 700; font-size: 14px; color: var(--text-main); }
-        .time-end { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-        .info-col { flex-grow: 1; background: var(--card-bg); padding: 14px 18px; border-radius: var(--radius-md); border: 1px solid var(--line-color); margin-left: 8px; position: relative; }
-        .class-slot.free-period .info-col { background: transparent; border: 2px dashed var(--line-color); padding: 12px 18px; }
-        .class-slot.free-period .subject { color: var(--text-muted); font-weight: 600; font-size: 15px; }
-        .subject { font-size: 17px; font-weight: 700; color: var(--text-main); }
-        .class-meta { font-size: 13px; color: var(--text-muted); margin-top: 6px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
-        .holiday-banner { background: rgba(16, 185, 129, 0.1); border: 1px dashed var(--success); color: var(--success); padding: 16px; border-radius: var(--radius-md); text-align: center; font-weight: 700; font-size: 15px; margin-bottom: 30px; }
+        .class-slot.past { opacity: 0.45; }
+        .time-col { width: 46px; flex-shrink: 0; text-align: right; padding-top: 11px; }
+        .time-start { font-weight: 800; font-size: 14px; color: var(--text-main); font-variant-numeric: tabular-nums; }
+        .time-end { font-size: 11px; color: var(--text-muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
+        .info-col { flex-grow: 1; min-width: 0; background: var(--card-bg); padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid var(--line-color); border-left: 4px solid var(--primary); }
+        .class-slot.free-period { cursor: default; }
+        .class-slot.free-period .time-col { padding-top: 6px; }
+        .class-slot.free-period .info-col { background: transparent; border: 1px dashed var(--line-color); padding: 5px 12px; border-radius: var(--radius-sm); }
+        .class-slot.free-period .subject { color: var(--text-muted); font-weight: 600; font-size: 13px; }
+        .class-slot.next .info-col { border-color: var(--primary); }
+        .class-slot.now .info-col { background: var(--primary); border-color: var(--primary); border-left-color: rgba(255,255,255,0.55); padding: 14px 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+        .class-slot.now .subject { font-size: 20px; color: #fff; }
+        .class-slot.now .class-meta { color: rgba(255,255,255,0.85); }
+        .subject { font-size: 16px; font-weight: 700; color: var(--text-main); line-height: 1.25; }
+        .class-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; font-weight: 600; }
+        .slot-pill { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; padding: 2px 8px; border-radius: 10px; margin-bottom: 5px; background: rgba(128,128,128,0.15); color: var(--text-muted); text-transform: uppercase; }
+        .class-slot.now .slot-pill { background: rgba(255,255,255,0.22); color: #fff; }
+        .class-slot.next .slot-pill { background: var(--primary); color: #fff; }
+        .slot-progress { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.28); margin-top: 10px; overflow: hidden; }
+        .slot-progress i { display: block; height: 100%; background: #fff; border-radius: 3px; }
+        .tt-done { text-align: center; color: var(--text-muted); font-size: 13px; font-weight: 700; margin: -8px 0 22px; }
+        .holiday-banner { background: rgba(16, 185, 129, 0.1); border: 1px dashed var(--success); color: var(--success); padding: 16px; border-radius: var(--radius-md); text-align: center; font-weight: 700; font-size: 15px; margin-bottom: 18px; }
         .hw-card { display: flex; flex-direction: column; gap: 12px; position: relative; }
         .hw-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
         .hw-title-group { display: flex; flex-direction: column; gap: 6px; }
@@ -74,13 +99,18 @@
         .lightbox-close { position: absolute; top: 40px; right: 20px; background: rgba(255,255,255,0.2); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; font-weight: bold; display: flex; align-items: center; justify-content: center; cursor: pointer; }
         .hw-actions { display: flex; gap: 10px; margin-top: 8px; justify-content: flex-end; }
         .action-icon-btn { width: 44px; height: 44px; border-radius: var(--radius-sm); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; }
+        .action-icon-btn { flex-shrink: 0; }
+        .btn-share { background: var(--bg); color: var(--primary); border: 1px solid var(--line-color); }
+        .btn-share:disabled { opacity: 0.5; }
+        #toast { position: fixed; left: 50%; bottom: 110px; transform: translate(-50%, 20px); background: var(--text-main); color: var(--bg); padding: 11px 18px; border-radius: 22px; font-size: 14px; font-weight: 700; z-index: 20000; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; max-width: 90vw; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+        #toast.show { opacity: 1; transform: translate(-50%, 0); }
         .btn-complete { background: rgba(16, 185, 129, 0.15); color: var(--success); }
         .btn-edit { background: var(--bg); color: var(--text-main); border: 1px solid var(--line-color); }
         .btn-hard-delete { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
         .history-header { margin-top: 24px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 800; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
         .hw-card.completed { opacity: 0.6; }
         .hw-card.completed .btn-complete, .hw-card.completed .btn-edit { display: none; }
-        .btn-restore { background: var(--bg); color: var(--text-main); border: 1px solid var(--line-color); width: 100%; padding: 12px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 700; }
+        .btn-restore { background: var(--bg); color: var(--text-main); border: 1px solid var(--line-color); flex: 1; width: 100%; padding: 12px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 700; }
         .compact-mode .hw-card { padding: 14px; gap: 8px; }
         .compact-mode .hw-teacher { font-size: 16px; }
         .compact-mode .hw-subject-badge { display: none; }
@@ -117,6 +147,7 @@
             .hw-card, .group-card { margin-bottom: 0; }
             .hw-image-carousel .hw-img { max-width: 100%; height: 260px; }
             #tab-add .box, #form-section, #timetable-controls, #timetable-list, #stats-section { max-width: 800px; margin-left: 0; }
+            #toast { bottom: 40px; left: calc(50% + 120px); }
             #countdown-pill { left: calc(50% + 120px); bottom: 40px; }
         }
     </style>
@@ -331,8 +362,17 @@
                     <div id="status-text" style="color: var(--text-muted); font-weight: 600; font-size: 14px;">Syncing Schedule...</div>
                 </div>
 
-                <div id="timetable-controls" class="view-toggles" style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
-                    <select id="timetable-day-select" class="toggle-btn active-toggle" style="flex: 1; margin-bottom: 0; padding: 10px; font-size: 14px; text-align: left;" onchange="renderTimetable(this.value)">
+                <div id="timetable-controls" class="tt-controls" style="display: flex;">
+                    <div class="tt-top">
+                        <div class="tt-seg">
+                            <button id="tt-seg-today" onclick="renderTimetable('today')">Today</button>
+                            <button id="tt-seg-this" onclick="renderTimetable('this-week')">This wk</button>
+                            <button id="tt-seg-next" onclick="renderTimetable('next-week')">Next wk</button>
+                        </div>
+                        <button class="tt-sync" onclick="showSyncForm()" title="Re-sync timetable"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg></button>
+                    </div>
+                    <div id="tt-days" class="tt-days"></div>
+                    <select id="timetable-day-select" style="display: none;" onchange="renderTimetable(this.value)">
                         <option value="today">Jump: Today</option>
                         <option value="this-week">Jump: This Wk</option>
                         <option value="next-week">Jump: Next Wk</option>
@@ -350,11 +390,11 @@
                             <option value="day-8">Thu (Week B)</option>
                             <option value="day-9">Fri (Week B)</option>
                         </optgroup>
+                    <option value="wd-1">wd-1</option><option value="nwd-1">nwd-1</option><option value="wd-2">wd-2</option><option value="nwd-2">nwd-2</option><option value="wd-3">wd-3</option><option value="nwd-3">nwd-3</option><option value="wd-4">wd-4</option><option value="nwd-4">nwd-4</option><option value="wd-5">wd-5</option><option value="nwd-5">nwd-5</option>
                     </select>
-                    <button class="toggle-btn" style="flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 10px;" onclick="showSyncForm()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg></button>
                 </div>
 
-                <div id="timetable-hint" style="display:none; text-align:center; font-size:12px; color:var(--text-muted); margin-bottom:15px; font-weight:600;">Tap any lesson to manually edit it.</div>
+                <div id="timetable-hint" style="display:none; text-align:center; font-size:11px; color:var(--text-muted); margin-bottom:8px; font-weight:600;">Tap any lesson to manually edit it.</div>
                 <div id="timetable-list"></div>
 
                 <div id="stats-section" style="margin-top: 30px; margin-bottom: 20px;">
@@ -1031,10 +1071,21 @@
             startCountdown();
         };
 
+        const ttBaseMonday = off => {
+            const d = new Date();
+            if (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + (d.getDay() === 0 ? 1 : 2));
+            const m = getMonday(d);
+            m.setDate(m.getDate() + off * 7);
+            return m;
+        };
+        const ttFmtMins = m => m >= 60 ? `${Math.floor(m / 60)}h ${m % 60 ? (m % 60) + 'm' : ''}`.trim() : `${m} min`;
+        let ttHasToday = false;
+
         window.renderTimetable = (viewType = 'today') => {
             const schedule = JSON.parse(localStorage.getItem('schedule') || '[]');
             const list = document.getElementById('timetable-list');
             list.innerHTML = '';
+            ttHasToday = false;
             document.getElementById('timetable-day-select').value = viewType;
             if (schedule.length === 0) {
                 document.getElementById('form-section').style.display = 'block';
@@ -1051,49 +1102,73 @@
             const baseLabel = (schedule[0] && schedule[0].weekLabel) ? schedule[0].weekLabel : 'Week A';
             const alternateLabel = baseLabel.includes('A') ? 'Week B' : 'Week A';
             const holidayWeeks = JSON.parse(localStorage.getItem('holidayWeeks') || '[]');
+            const weekOff = (viewType === 'next-week' || viewType.startsWith('nwd-')) ? 1 : 0;
             let daysToRender = [];
+            let selDow = null;
+
+            const pushDate = date => {
+                const dayData = getDayScheduleAndIndex(date, schedule);
+                if (!dayData) return;
+                const calculatedWeek = getWeekTypeIndex(date) === 0 ? baseLabel : alternateLabel;
+                const isUserHoliday = holidayWeeks.includes(getMonday(date).toISOString().split('T')[0]);
+                daysToRender.push({ ...dayData.obj, globalIndex: dayData.origIndex, weekLabel: calculatedWeek, userMarkedHoliday: isUserHoliday, date: new Date(date) });
+            };
 
             if (viewType.startsWith('day-')) {
                 const idx = parseInt(viewType.split('-')[1]);
                 if (schedule[idx]) {
                     const wLbl = idx < 5 ? baseLabel : alternateLabel;
-                    daysToRender.push({ ...schedule[idx], globalIndex: idx, weekLabel: wLbl, userMarkedHoliday: false });
+                    daysToRender.push({ ...schedule[idx], globalIndex: idx, weekLabel: wLbl, userMarkedHoliday: false, date: null });
                 }
             } else if (viewType === 'today') {
-                let targetDate = new Date();
-                let dayNum = targetDate.getDay();
-                if (dayNum === 0 || dayNum === 6) targetDate.setDate(targetDate.getDate() + (dayNum === 0 ? 1 : 2));
-                const dayData = getDayScheduleAndIndex(targetDate, schedule);
-                if (dayData) {
-                    const calculatedWeek = getWeekTypeIndex(targetDate) === 0 ? baseLabel : alternateLabel;
-                    const isUserHoliday = holidayWeeks.includes(getMonday(targetDate).toISOString().split('T')[0]);
-                    daysToRender.push({ ...dayData.obj, globalIndex: dayData.origIndex, weekLabel: calculatedWeek, userMarkedHoliday: isUserHoliday });
-                }
-            } else {
-                let targetDate = new Date();
+                const targetDate = new Date();
                 if (targetDate.getDay() === 0 || targetDate.getDay() === 6) targetDate.setDate(targetDate.getDate() + (targetDate.getDay() === 0 ? 1 : 2));
-                targetDate = getMonday(targetDate);
-                if (viewType === 'next-week') targetDate.setDate(targetDate.getDate() + 7);
-                for (let i = 0; i < 5; i++) {
-                    const dayData = getDayScheduleAndIndex(targetDate, schedule);
-                    if (dayData) {
-                        const calculatedWeek = getWeekTypeIndex(targetDate) === 0 ? baseLabel : alternateLabel;
-                        const isUserHoliday = holidayWeeks.includes(getMonday(targetDate).toISOString().split('T')[0]);
-                        daysToRender.push({ ...dayData.obj, globalIndex: dayData.origIndex, weekLabel: calculatedWeek, userMarkedHoliday: isUserHoliday });
-                    }
-                    targetDate.setDate(targetDate.getDate() + 1);
-                }
+                selDow = targetDate.getDay();
+                pushDate(targetDate);
+            } else if (/^n?wd-\d$/.test(viewType)) {
+                const n = parseInt(viewType.split('-')[1]);
+                const d = ttBaseMonday(weekOff);
+                d.setDate(d.getDate() + n - 1);
+                selDow = n;
+                pushDate(d);
+            } else {
+                const d = ttBaseMonday(weekOff);
+                for (let i = 0; i < 5; i++) { pushDate(d); d.setDate(d.getDate() + 1); }
             }
+
+            // Controls: segmented tabs + day chips
+            const on = (id, v) => document.getElementById(id).classList.toggle('on', v);
+            on('tt-seg-today', viewType === 'today');
+            on('tt-seg-this', viewType === 'this-week' || /^wd-\d$/.test(viewType));
+            on('tt-seg-next', viewType === 'next-week' || /^nwd-\d$/.test(viewType));
+            const chipBase = ttBaseMonday(weekOff);
+            const todayStr = new Date().toDateString();
+            const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+            let chips = '';
+            for (let i = 0; i < 5; i++) {
+                const cd = new Date(chipBase); cd.setDate(chipBase.getDate() + i);
+                const cls = ['tt-day', cd.toDateString() === todayStr ? 'today' : '', selDow === i + 1 ? 'on' : ''].join(' ');
+                chips += `<div class="${cls}" onclick="renderTimetable('${weekOff ? 'nwd' : 'wd'}-${i + 1}')"><b>${names[i]}</b><span>${cd.getDate()}</span></div>`;
+            }
+            document.getElementById('tt-days').innerHTML = chips;
 
             if (daysToRender.length === 0) {
                 list.innerHTML = '<div class="box" style="text-align: center; color: var(--text-muted); font-size: 15px;">No classes found.</div>';
                 return;
             }
+
+            const now = new Date();
+            const nowMins = now.getHours() * 60 + now.getMinutes();
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
             daysToRender.forEach(daySchedule => {
+                const isToday = !!daySchedule.date && daySchedule.date.toDateString() === todayStr;
+                if (isToday) ttHasToday = true;
                 const cleanDayName = (daySchedule.day || '').replace(/^\d+\s+/, '');
+                const dateTxt = daySchedule.date ? `${daySchedule.date.getDate()} ${months[daySchedule.date.getMonth()]}` : '';
                 const dayHeader = document.createElement('div');
                 dayHeader.className = 'day-header';
-                dayHeader.innerHTML = `${cleanDayName} <span style="color: var(--primary); font-size: 13px; font-weight: 800; background: rgba(79, 70, 229, 0.1); padding: 2px 8px; border-radius: 12px; margin-left: 6px;">${daySchedule.weekLabel}</span>`;
+                dayHeader.innerHTML = `${cleanDayName}${dateTxt ? ` <span style="color: var(--text-muted); font-weight: 700;">${dateTxt}</span>` : ''}${isToday ? '<span class="tag today">Today</span>' : ''}<span class="tag">${daySchedule.weekLabel}</span>`;
                 list.appendChild(dayHeader);
                 if (daySchedule.isHoliday || daySchedule.userMarkedHoliday || !daySchedule.classes || daySchedule.classes.length === 0) {
                     const banner = document.createElement('div');
@@ -1102,8 +1177,17 @@
                     list.appendChild(banner);
                     return;
                 }
+
                 const dayTimeline = document.createElement('div');
                 dayTimeline.className = 'timetable';
+                const addFree = (fromMins, toMins) => {
+                    const freeSlot = document.createElement('div');
+                    freeSlot.className = 'class-slot free-period' + (isToday && toMins <= nowMins ? ' past' : '');
+                    freeSlot.innerHTML = `<div class="time-col"><div class="time-start" style="font-weight:600;color:var(--text-muted);">${formatTime(fromMins)}</div></div><div class="info-col"><div class="subject">Free period · ${ttFmtMins(toMins - fromMins)}</div></div>`;
+                    dayTimeline.appendChild(freeSlot);
+                };
+
+                let nextAssigned = false;
                 let currentMins = 550;
                 daySchedule.classes.forEach((cls, classIdx) => {
                     const times = (cls.time || "").split('-');
@@ -1112,33 +1196,54 @@
                     const endMins = parseTime(times[1]);
                     if (startMins - currentMins >= 45) {
                         const isLunch = (currentMins >= 740 && startMins <= 815);
-                        if (!isLunch) {
-                            const freeSlot = document.createElement('div');
-                            freeSlot.className = 'class-slot free-period';
-                            freeSlot.innerHTML = `<div class="time-col"><div class="time-start">${formatTime(currentMins)}</div><div class="time-end">${times[0]}</div></div><div class="info-col"><div class="subject">Free Period</div></div>`;
-                            dayTimeline.appendChild(freeSlot);
+                        if (!isLunch) addFree(currentMins, startMins);
+                    }
+
+                    let state = '', pill = '', progress = '';
+                    if (isToday) {
+                        if (endMins <= nowMins) state = 'past';
+                        else if (startMins <= nowMins) {
+                            state = 'now';
+                            pill = `<div class="slot-pill">Now · ${ttFmtMins(endMins - nowMins)} left</div>`;
+                            const pct = Math.max(0, Math.min(100, ((nowMins - startMins) / Math.max(1, endMins - startMins)) * 100));
+                            progress = `<div class="slot-progress"><i style="width:${pct}%"></i></div>`;
+                        } else if (!nextAssigned) {
+                            nextAssigned = true;
+                            state = 'next';
+                            pill = `<div class="slot-pill">Next · in ${ttFmtMins(startMins - nowMins)}</div>`;
                         }
                     }
+
                     const slot = document.createElement('div');
-                    slot.className = 'class-slot';
+                    slot.className = 'class-slot' + (state ? ' ' + state : '');
                     slot.setAttribute('onclick', `openLessonEditor(${daySchedule.globalIndex}, ${classIdx})`);
                     let metaParts = [];
                     if (cls.teacher) metaParts.push(cls.teacher);
                     if (cls.room) metaParts.push(cls.room);
-                    let metaHTML = metaParts.length > 0 ? `<div class="class-meta">${metaParts.join(' • ')}</div>` : '';
-                    slot.innerHTML = `<div class="time-col"><div class="time-start">${(times[0] || "").trim()}</div><div class="time-end">${(times[1] || "").trim()}</div></div><div class="info-col"><div class="subject">${cls.rawText}</div>${metaHTML}</div>`;
+                    const metaHTML = metaParts.length > 0 ? `<div class="class-meta">${metaParts.join(' • ')}</div>` : '';
+                    slot.innerHTML = `<div class="time-col"><div class="time-start">${(times[0] || "").trim()}</div><div class="time-end">${(times[1] || "").trim()}</div></div><div class="info-col">${pill}<div class="subject">${cls.rawText}</div>${metaHTML}${progress}</div>`;
                     dayTimeline.appendChild(slot);
                     currentMins = endMins;
                 });
-                if (924 - currentMins >= 45) {
-                    const freeSlot = document.createElement('div');
-                    freeSlot.className = 'class-slot free-period';
-                    freeSlot.innerHTML = `<div class="time-col"><div class="time-start">${formatTime(currentMins)}</div><div class="time-end">15:24</div></div><div class="info-col"><div class="subject">Free Period</div></div>`;
-                    dayTimeline.appendChild(freeSlot);
-                }
+                if (924 - currentMins >= 45) addFree(currentMins, 924);
                 list.appendChild(dayTimeline);
+                if (isToday && nowMins >= currentMins) {
+                    const done = document.createElement('div');
+                    done.className = 'tt-done';
+                    done.textContent = 'All lessons finished for today.';
+                    list.appendChild(done);
+                }
             });
         };
+
+        // Keep Now/Next fresh while the schedule tab is open on a view that includes today
+        setInterval(() => {
+            const tab = document.getElementById('tab-timetable');
+            const modal = document.getElementById('edit-lesson-modal');
+            if (ttHasToday && tab && tab.classList.contains('active') && modal.style.display !== 'flex') {
+                renderTimetable(document.getElementById('timetable-day-select').value);
+            }
+        }, 60000);
 
         window.showSyncForm = () => {
             if (confirm("Download latest timetable? Manual edits will be lost.")) {
@@ -1230,9 +1335,9 @@
             if (isInbox) {
                 btns = `<button class="btn" style="background: rgba(16, 185, 129, 0.15); color: var(--success);" onclick="updateTaskStatus('${t.id}', 'active')">Accept</button><button class="btn" style="background: rgba(239, 68, 68, 0.15); color: var(--danger);" onclick="updateTaskStatus('${t.id}', 'rejected')">Reject</button>`;
             } else if (isH) {
-                btns = `<button class="action-btn btn-restore" onclick="updateTaskStatus('${t.id}', 'active')">Restore Task</button>`;
+                btns = `<button class="action-icon-btn btn-share" title="Share as image" aria-label="Share as image"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg></button><button class="action-btn btn-restore" onclick="updateTaskStatus('${t.id}', 'active')">Restore Task</button>`;
             } else {
-                btns = `<button class="action-icon-btn btn-complete" onclick="updateTaskStatus('${t.id}', 'completed')" title="Complete"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></button><button class="action-icon-btn btn-edit" onclick="openEditModal('${t.id}')" title="Edit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></button><button class="action-icon-btn btn-hard-delete" onclick="hardDeleteTask('${t.id}')" title="Delete"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>`;
+                btns = `<button class="action-icon-btn btn-share" title="Share as image" aria-label="Share as image"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg></button><button class="action-icon-btn btn-complete" onclick="updateTaskStatus('${t.id}', 'completed')" title="Complete"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></button><button class="action-icon-btn btn-edit" onclick="openEditModal('${t.id}')" title="Edit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></button><button class="action-icon-btn btn-hard-delete" onclick="hardDeleteTask('${t.id}')" title="Delete"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>`;
             }
             let imgHTML = '';
             const imgs = t.images && t.images.length > 0 ? t.images : (t.image ? [t.image] : []);
@@ -1242,8 +1347,177 @@
                 imgHTML += `</div>`;
             }
             c.innerHTML = `<div class="hw-header"><div class="hw-title-group"><span class="hw-teacher">${t.teacher || t.subject || 'Task'}</span><div>${t.teacher && t.subject ? `<span class="hw-subject-badge">${t.subject}</span>` : ''}${t.fromGroup ? `<span class="group-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg> ${t.groupName || 'Group'}</span>` : ''}</div></div><span class="hw-due">${t.due || 'No Due Date'}</span></div>${t.desc ? `<div class="hw-desc">${t.desc}</div>` : ''}${imgHTML}<div class="hw-actions">${btns}</div>`;
+            const sb = c.querySelector('.btn-share');
+            if (sb) sb.addEventListener('click', () => shareTask(t, sb));
             return c;
         }
+
+        // === SHARE TASK AS IMAGE CARD ===
+        window.showToast = msg => {
+            let el = document.getElementById('toast');
+            if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+            el.textContent = msg;
+            void el.offsetWidth;
+            el.classList.add('show');
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+        };
+
+        function renderTaskCardCanvas(t) {
+            const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+            const W = 1080, M = 48, PAD = 64, innerW = W - 2 * (M + PAD);
+            const primary = (getComputedStyle(document.body).getPropertyValue('--primary') || '').trim() || '#4f46e5';
+            const title = t.teacher || t.subject || 'Task';
+            const subject = (t.teacher && t.subject) ? t.subject : '';
+            const dueTxt = (t.due || 'No due date').replace(/^Due:\s*/i, '');
+            const group = t.fromGroup ? (t.groupName || 'Group') : '';
+
+            const mctx = document.createElement('canvas').getContext('2d');
+            mctx.font = `800 64px ${FONT}`;
+            const titleLines = wrapCanvasText(mctx, title, innerW, 3);
+            mctx.font = `500 38px ${FONT}`;
+            const descLines = t.desc ? wrapCanvasText(mctx, t.desc, innerW, 12) : [];
+
+            const TL = 76, DL = 56;
+            let H = M + PAD + 64 + 56;                 // brand row + gap
+            if (subject) H += 52 + 22;                 // subject chip
+            H += titleLines.length * TL;
+            if (descLines.length) H += 28 + descLines.length * DL;
+            H += 56 + 84 + 48 + 30 + PAD + M;          // gap + due pill + gap + footer text + pad
+
+            const canvas = document.createElement('canvas');
+            canvas.width = W; canvas.height = H;
+            const ctx = canvas.getContext('2d');
+            ctx.textBaseline = 'alphabetic';
+
+            const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+
+            // background + glow
+            ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, W, H);
+            const glow = ctx.createRadialGradient(W, 0, 0, W, 0, 900);
+            glow.addColorStop(0, primary + '55'); glow.addColorStop(1, 'transparent');
+            ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+
+            // card
+            rr(M, M, W - 2 * M, H - 2 * M, 44); ctx.fillStyle = '#18181b'; ctx.fill();
+            ctx.lineWidth = 2; ctx.strokeStyle = '#27272a'; ctx.stroke();
+            // accent bar
+            ctx.save(); rr(M, M, W - 2 * M, H - 2 * M, 44); ctx.clip();
+            ctx.fillStyle = primary; ctx.fillRect(M, M, 14, H - 2 * M); ctx.restore();
+
+            const X = M + PAD; let y = M + PAD;
+
+            // brand row
+            ctx.beginPath(); ctx.arc(X + 32, y + 32, 32, 0, Math.PI * 2); ctx.fillStyle = primary; ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.beginPath(); ctx.moveTo(X + 19, y + 33); ctx.lineTo(X + 29, y + 43); ctx.lineTo(X + 46, y + 22); ctx.stroke();
+            ctx.fillStyle = '#fafafa'; ctx.font = `800 36px ${FONT}`; ctx.textAlign = 'left';
+            ctx.fillText('AutoPlanner', X + 80, y + 45);
+            ctx.fillStyle = '#a1a1aa'; ctx.font = `700 26px ${FONT}`; ctx.textAlign = 'right';
+            ctx.fillText(group ? group.toUpperCase() : 'HOMEWORK', W - M - PAD, y + 43);
+            ctx.textAlign = 'left';
+            y += 64 + 56;
+
+            // subject chip
+            if (subject) {
+                ctx.font = `700 28px ${FONT}`;
+                const cw = ctx.measureText(subject).width + 44;
+                rr(X, y, Math.min(cw, innerW), 52, 26); ctx.fillStyle = primary + '33'; ctx.fill();
+                ctx.fillStyle = '#fafafa';
+                let st = subject; while (st.length > 1 && ctx.measureText(st).width > innerW - 44) st = st.slice(0, -1);
+                ctx.fillText(st, X + 22, y + 36);
+                y += 52 + 22;
+            }
+
+            // title
+            ctx.fillStyle = '#fafafa'; ctx.font = `800 64px ${FONT}`;
+            titleLines.forEach((l, i) => ctx.fillText(l, X, y + 58 + i * TL));
+            y += titleLines.length * TL;
+
+            // details
+            if (descLines.length) {
+                y += 28;
+                ctx.fillStyle = '#d4d4d8'; ctx.font = `500 38px ${FONT}`;
+                descLines.forEach((l, i) => ctx.fillText(l, X, y + 38 + i * DL));
+                y += descLines.length * DL;
+            }
+
+            // due pill
+            y += 56;
+            ctx.font = `800 34px ${FONT}`;
+            const label = 'DUE', dw = ctx.measureText(dueTxt).width;
+            ctx.font = `800 24px ${FONT}`; const lw = ctx.measureText(label).width;
+            const pw = Math.min(innerW, 40 + lw + 24 + dw + 40);
+            rr(X, y, pw, 84, 22); ctx.fillStyle = 'rgba(239,68,68,0.16)'; ctx.fill();
+            ctx.fillStyle = '#f87171'; ctx.font = `800 24px ${FONT}`; ctx.fillText(label, X + 40, y + 53);
+            ctx.fillStyle = '#fca5a5'; ctx.font = `800 34px ${FONT}`; ctx.fillText(dueTxt, X + 40 + lw + 24, y + 56, innerW - 100 - lw);
+            y += 84 + 48;
+
+            // footer
+            ctx.fillStyle = '#71717a'; ctx.font = `600 26px ${FONT}`;
+            ctx.fillText('Shared from AutoPlanner', X, y + 24);
+            return canvas;
+        }
+
+        function wrapCanvasText(ctx, text, maxW, maxLines) {
+            const lines = [];
+            String(text).split(/\r?\n/).forEach(para => {
+                if (!para.trim()) { lines.push(''); return; }
+                let line = '';
+                para.split(/\s+/).filter(Boolean).forEach(word => {
+                    const test = line ? line + ' ' + word : word;
+                    if (ctx.measureText(test).width <= maxW) { line = test; return; }
+                    if (line) lines.push(line);
+                    line = word;
+                    while (ctx.measureText(line).width > maxW && line.length > 1) {
+                        let i = line.length;
+                        while (i > 1 && ctx.measureText(line.slice(0, i)).width > maxW) i--;
+                        lines.push(line.slice(0, i)); line = line.slice(i);
+                    }
+                });
+                lines.push(line);
+            });
+            while (lines.length && lines[lines.length - 1] === '') lines.pop();
+            if (lines.length > maxLines) {
+                lines.length = maxLines;
+                let l = lines[maxLines - 1];
+                while (l.length && ctx.measureText(l + '…').width > maxW) l = l.slice(0, -1);
+                lines[maxLines - 1] = l + '…';
+            }
+            return lines;
+        }
+
+        window.shareTask = async (t, btn) => {
+            if (btn) btn.disabled = true;
+            try {
+                const canvas = renderTaskCardCanvas(t);
+                const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+                if (!blob) throw new Error('render failed');
+                const slug = String(t.teacher || t.subject || 'task').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'task';
+                const file = new File([blob], `autoplanner-${slug}.png`, { type: 'image/png' });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({ files: [file], title: `${t.teacher || t.subject || 'Homework'} – AutoPlanner` });
+                        showToast('Shared!');
+                        return;
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return; // user closed the share sheet
+                        // otherwise fall through to download
+                    }
+                }
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = file.name;
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+                showToast('Image saved to your downloads');
+            } catch (err) {
+                showToast('Could not create the image');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        };
 
         window.updateTaskStatus = (id, s) => {
             try {
