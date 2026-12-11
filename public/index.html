@@ -1217,11 +1217,12 @@
                     const slot = document.createElement('div');
                     slot.className = 'class-slot' + (state ? ' ' + state : '');
                     slot.setAttribute('onclick', `openLessonEditor(${daySchedule.globalIndex}, ${classIdx})`);
+                    const heading = cls.teacher || cls.rawText;
                     let metaParts = [];
-                    if (cls.teacher) metaParts.push(cls.teacher);
+                    if (cls.teacher && cls.rawText) metaParts.push(cls.rawText);
                     if (cls.room) metaParts.push(cls.room);
                     const metaHTML = metaParts.length > 0 ? `<div class="class-meta">${metaParts.join(' • ')}</div>` : '';
-                    slot.innerHTML = `<div class="time-col"><div class="time-start">${(times[0] || "").trim()}</div><div class="time-end">${(times[1] || "").trim()}</div></div><div class="info-col">${pill}<div class="subject">${cls.rawText}</div>${metaHTML}${progress}</div>`;
+                    slot.innerHTML = `<div class="time-col"><div class="time-start">${(times[0] || "").trim()}</div><div class="time-end">${(times[1] || "").trim()}</div></div><div class="info-col">${pill}<div class="subject">${heading}</div>${metaHTML}${progress}</div>`;
                     dayTimeline.appendChild(slot);
                     currentMins = endMins;
                 });
