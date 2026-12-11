@@ -230,7 +230,10 @@
                 <h2 id="feed-modal-title" style="font-size: 20px;">Group Feed</h2>
                 <button class="action-icon-btn" style="background: var(--bg); color: var(--text-main);" onclick="document.getElementById('group-feed-modal').style.display='none'">✕</button>
             </div>
-            <div id="feed-modal-list" style="overflow-y: auto; flex-grow: 1; padding-bottom: 40px;"></div>
+            <div style="overflow-y: auto; flex-grow: 1; padding-bottom: 40px;">
+                <div id="feed-modal-people" style="margin-bottom: 20px;"></div>
+                <div id="feed-modal-list"></div>
+            </div>
         </div>
     </div>
 
@@ -758,9 +761,126 @@
             renderGroupsUI(); updateStats();
         };
 
+        // === GROUP MEMBERS' HOMEWORK + GRAB ===
+        const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        function getDisplayName() {
+            let n = localStorage.getItem('displayName');
+            if (!n) {
+                n = (prompt("Pick a display name so group members can see who shared this task:") || '').trim().slice(0, 30) || 'Anonymous';
+                localStorage.setItem('displayName', n);
+            }
+            return n;
+        }
+        let peopleCache = {}; // code -> { members: {authorId: {name, tasks[]}}, ts }
+
+        async function loadGroupPeople(code) {
+            // Read-only: same tasks subcollection the group listener already reads.
+            const snap = await fdb.collection('groups').doc(code).collection('tasks').get();
+            const members = {};
+            snap.forEach(d => {
+                const t = d.data();
+                const key = t.authorId || 'unknown';
+                if (!members[key]) members[key] = { id: key, name: t.authorId ? (t.authorName || 'Member') : 'Unknown member', tasks: [] };
+                if (t.authorName) members[key].name = t.authorName;
+                members[key].tasks.push(t);
+            });
+            peopleCache[code] = members;
+            return members;
+        }
+
+        function getLocalTasks() {
+            return new Promise(res => {
+                if (!db) return res([]);
+                db.transaction("homework", "readonly").objectStore("homework").getAll().onsuccess = e => res(e.target.result || []);
+            });
+        }
+
+        const isGrabbed = (t, code, locals) => locals.some(l => l.status !== 'rejected' && l.grabbedFrom && l.grabbedFrom.taskId === t.id && l.grabbedFrom.group === code);
+
+        window.viewGroupPerson = async (code, memberId) => {
+            const body = document.getElementById('feed-modal-people');
+            const members = peopleCache[code] || await loadGroupPeople(code);
+            const m = members[memberId];
+            if (!m) return;
+            const me = fauth.currentUser?.uid;
+            const locals = await getLocalTasks();
+            const tasks = [...m.tasks].sort((a, b) => (b.dateSet || 0) - (a.dateSet || 0));
+            body.innerHTML = `<div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;"><button class="action-icon-btn" style="background:var(--bg); color:var(--text-main);" onclick="renderGroupPeople('${code}')">←</button><div style="font-weight:800; font-size:17px;">${escHtml(m.name)}'s homework</div></div>`;
+            tasks.forEach(t => {
+                const card = document.createElement('div');
+                card.className = 'hw-card';
+                const mine = memberId === me;
+                const grabbed = isGrabbed(t, code, locals);
+                const imgs = t.images && t.images.length ? t.images : (t.image ? [t.image] : []);
+                card.innerHTML = `<div class="hw-header"><div class="hw-title-group"><span class="hw-teacher">${escHtml(t.teacher || t.subject || 'Task')}</span><div>${t.teacher && t.subject ? `<span class="hw-subject-badge">${escHtml(t.subject)}</span>` : ''}</div></div><span class="hw-due">${escHtml(t.due || 'No Due Date')}</span></div>${t.desc ? `<div class="hw-desc">${escHtml(t.desc)}</div>` : ''}${imgs.length ? `<div style="font-size:12px; color:var(--text-muted); font-weight:700;">📷 ${imgs.length} photo${imgs.length > 1 ? 's' : ''}</div>` : ''}<div class="hw-actions"></div>`;
+                const actions = card.querySelector('.hw-actions');
+                if (mine) {
+                    actions.innerHTML = '<span style="font-size:12px; font-weight:800; color:var(--text-muted);">Your task</span>';
+                } else if (grabbed) {
+                    actions.innerHTML = '<span class="group-badge" style="margin-left:0;">✓ Grabbed</span>';
+                } else {
+                    const b = document.createElement('button');
+                    b.className = 'btn'; b.style.cssText = 'font-size:14px; padding:8px 16px; width:auto;'; b.textContent = 'Grab';
+                    b.onclick = () => grabTask(t, code, b);
+                    actions.appendChild(b);
+                }
+                body.appendChild(card);
+            });
+        };
+
+        window.grabTask = async (t, code, btn) => {
+            if (!db) return;
+            btn.disabled = true;
+            const locals = await getLocalTasks();
+            if (isGrabbed(t, code, locals)) { btn.replaceWith(Object.assign(document.createElement('span'), { className: 'group-badge', innerHTML: '✓ Grabbed' })); return; }
+            const copy = {
+                id: 'g' + Date.now().toString() + Math.random().toString(36).slice(2, 6),
+                dateSet: Date.now(),
+                subject: t.subject || '',
+                teacher: t.teacher || '',
+                desc: t.desc || '',
+                due: t.due || 'Next Lesson',
+                status: 'active',
+                images: Array.isArray(t.images) ? [...t.images] : [],
+                image: t.image || null,
+                fromGroup: null, // personal copy: never re-synced to / overwritten by the group
+                grabbedFrom: { group: code, taskId: t.id }
+            };
+            const tx = db.transaction("homework", "readwrite");
+            tx.objectStore("homework").put(copy);
+            tx.oncomplete = () => {
+                btn.replaceWith(Object.assign(document.createElement('span'), { className: 'group-badge', innerHTML: '✓ Grabbed' }));
+                showToast('Added to your homework');
+                updateStats();
+                if (document.getElementById('tab-dashboard').classList.contains('active')) renderHomework();
+            };
+            tx.onerror = () => { btn.disabled = false; alert('Could not grab task.'); };
+        };
+
+        window.renderGroupPeople = async (code) => {
+            const body = document.getElementById('feed-modal-people');
+            body.innerHTML = '<div style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:8px;">People in this group</div><div style="color:var(--text-muted); font-weight:700;">Loading…</div>';
+            try {
+                const members = await loadGroupPeople(code);
+                const me = fauth.currentUser?.uid;
+                const ids = Object.keys(members);
+                if (!ids.length) { body.innerHTML = ''; return; }
+                body.innerHTML = '<div style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:8px;">People in this group — tap to view homework</div>';
+                ids.forEach(id => {
+                    const m = members[id];
+                    const row = document.createElement('div');
+                    row.className = 'group-card';
+                    row.innerHTML = `<span class="group-name">${escHtml(m.name)}${id === me ? ' (you)' : ''}</span><span class="group-code" style="font-family:inherit;">${m.tasks.length} task${m.tasks.length > 1 ? 's' : ''}</span>`;
+                    row.onclick = () => viewGroupPerson(code, id);
+                    body.appendChild(row);
+                });
+            } catch (e) { console.error(e); body.innerHTML = ''; }
+        };
+
         window.viewGroupFeed = (code) => {
             if (!db) return;
             document.getElementById('feed-modal-title').innerText = getGroupName(code);
+            renderGroupPeople(code);
             const list = document.getElementById('feed-modal-list');
             list.innerHTML = '';
             db.transaction("homework", "readonly").objectStore("homework").getAll().onsuccess = e => {
@@ -986,6 +1106,8 @@
                 fromGroup: gc || null
             };
             if (gc) {
+                task.authorId = fauth.currentUser?.uid || 'anon';
+                task.authorName = getDisplayName();
                 fdb.collection('groups').doc(gc).collection('tasks').doc(task.id).set(task).catch(e => console.error(e));
                 task.groupName = getGroupName(gc);
             }
