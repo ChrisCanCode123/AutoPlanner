@@ -1363,13 +1363,23 @@
             showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
         };
 
-        function renderTaskCardCanvas(t) {
+        async function renderTaskCardCanvas(t) {
             const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
             const W = 1080, M = 48, PAD = 64, innerW = W - 2 * (M + PAD);
             const primary = (getComputedStyle(document.body).getPropertyValue('--primary') || '').trim() || '#4f46e5';
             const title = t.teacher || t.subject || 'Task';
             const subject = (t.teacher && t.subject) ? t.subject : '';
-            const dueTxt = (t.due || 'No due date').replace(/^Due:\s*/i, '');
+            const dueMatch = /^(due|next lesson):\s*/i.exec(t.due || '');
+            const dueLabel = dueMatch ? dueMatch[1].toUpperCase() : 'DUE';
+            const dueTxt = (t.due || 'No due date').replace(/^(due|next lesson):\s*/i, '');
+            const allSrcs = t.images && t.images.length > 0 ? t.images : (t.image ? [t.image] : []);
+            const loaded = await Promise.all(allSrcs.slice(0, 4).map(src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; })));
+            const imgs = loaded.filter(Boolean).map(im => {
+                const maxH = 760; let w = innerW, h = im.naturalHeight * innerW / im.naturalWidth;
+                if (h > maxH) { w = im.naturalWidth * maxH / im.naturalHeight; h = maxH; }
+                return { im, w, h };
+            });
+            const moreImgs = allSrcs.length - imgs.length;
             const group = t.fromGroup ? (t.groupName || 'Group') : '';
 
             const mctx = document.createElement('canvas').getContext('2d');
@@ -1383,6 +1393,8 @@
             if (subject) H += 52 + 22;                 // subject chip
             H += titleLines.length * TL;
             if (descLines.length) H += 28 + descLines.length * DL;
+            if (imgs.length) H += 28 + imgs.reduce((a, o) => a + o.h + 20, 0) - 20;
+            if (moreImgs > 0) H += 20 + 34;
             H += 56 + 84 + 48 + 30 + PAD + M;          // gap + due pill + gap + footer text + pad
 
             const canvas = document.createElement('canvas');
@@ -1442,10 +1454,28 @@
                 y += descLines.length * DL;
             }
 
+            // attached images
+            if (imgs.length) {
+                y += 28;
+                imgs.forEach((o, i) => {
+                    const ix = X + (innerW - o.w) / 2;
+                    ctx.save(); rr(ix, y, o.w, o.h, 20); ctx.clip();
+                    ctx.fillStyle = '#09090b'; ctx.fillRect(ix, y, o.w, o.h);
+                    ctx.drawImage(o.im, ix, y, o.w, o.h); ctx.restore();
+                    y += o.h + (i < imgs.length - 1 ? 20 : 0);
+                });
+            }
+            if (moreImgs > 0) {
+                y += 20;
+                ctx.fillStyle = '#a1a1aa'; ctx.font = `700 26px ${FONT}`;
+                ctx.fillText(`+${moreImgs} more image${moreImgs > 1 ? 's' : ''} in AutoPlanner`, X, y + 26);
+                y += 34;
+            }
+
             // due pill
             y += 56;
             ctx.font = `800 34px ${FONT}`;
-            const label = 'DUE', dw = ctx.measureText(dueTxt).width;
+            const label = dueLabel, dw = ctx.measureText(dueTxt).width;
             ctx.font = `800 24px ${FONT}`; const lw = ctx.measureText(label).width;
             const pw = Math.min(innerW, 40 + lw + 24 + dw + 40);
             rr(X, y, pw, 84, 22); ctx.fillStyle = 'rgba(239,68,68,0.16)'; ctx.fill();
@@ -1490,7 +1520,7 @@
         window.shareTask = async (t, btn) => {
             if (btn) btn.disabled = true;
             try {
-                const canvas = renderTaskCardCanvas(t);
+                const canvas = await renderTaskCardCanvas(t);
                 const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
                 if (!blob) throw new Error('render failed');
                 const slug = String(t.teacher || t.subject || 'task').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'task';
