@@ -593,6 +593,7 @@
             document.getElementById('app-container').style.display = 'flex';
             startCountdown();
             initGroups();
+            retryUnsyncedTasks();
             updateStats();
         }
 
@@ -896,12 +897,44 @@
             };
         };
 
+        // Push a group task to Firebase; keep it flagged `unsynced` locally until it succeeds so it can be retried.
+        async function pushTaskToGroup(task) {
+            const code = task.fromGroup;
+            const { unsynced, groupName, status, ...cloud } = task; // local-only fields are not sent
+            try {
+                await fdb.collection('groups').doc(code).collection('tasks').doc(task.id).set({ ...cloud, fromGroup: code });
+                markSynced(task.id);
+            } catch (err) {
+                console.error('Group push failed', err);
+                const big = /exceeds|too large|size/i.test(err.message || '');
+                showToast(big ? "Task not sent: photos too large for the group. Try fewer photos." : "Task saved here but NOT sent to the group yet. Will retry.");
+            }
+        }
+        function markSynced(id) {
+            if (!db) return;
+            const tx = db.transaction("homework", "readwrite");
+            const st = tx.objectStore("homework");
+            st.get(id).onsuccess = e => { const t = e.target.result; if (t && t.unsynced) { delete t.unsynced; st.put(t); } };
+        }
+        function retryUnsyncedTasks() {
+            if (!db) return;
+            db.transaction("homework", "readonly").objectStore("homework").getAll().onsuccess = e => {
+                (e.target.result || []).filter(t => t.unsynced && t.fromGroup && joinedGroups.includes(t.fromGroup)).forEach(pushTaskToGroup);
+            };
+        }
+        window.addEventListener('online', retryUnsyncedTasks);
+
         function listenToGroup(code) {
             if (activeGroupListeners[code]) return;
             activeGroupListeners[code] = fdb.collection('groups').doc(code).collection('tasks').onSnapshot((snapshot) => {
                 snapshot.docChanges().forEach((change) => {
                     if (change.type === 'added' || change.type === 'modified') syncCloudTaskToLocal(change.doc.data(), code);
                 });
+            }, (err) => {
+                console.error('Group listener failed for', code, err);
+                delete activeGroupListeners[code];
+                showToast(`Can't receive tasks from ${getGroupName(code)} (${err.code || 'error'}). Retrying…`);
+                setTimeout(() => listenToGroup(code), 15000);
             });
         }
 
@@ -1108,8 +1141,9 @@
             if (gc) {
                 task.authorId = fauth.currentUser?.uid || 'anon';
                 task.authorName = getDisplayName();
-                fdb.collection('groups').doc(gc).collection('tasks').doc(task.id).set(task).catch(e => console.error(e));
                 task.groupName = getGroupName(gc);
+                task.unsynced = true; // cleared once Firebase confirms the write
+                pushTaskToGroup(task);
             }
             if (!db) { saveBtn.disabled = false; saveBtn.innerText = 'Save Task'; return; }
             const tx = db.transaction("homework", "readwrite");
